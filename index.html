@@ -2247,7 +2247,7 @@
                 const wcA = infoA.lwCode === 'cWW' ? 1 : 0;
                 const wcB = infoB.lwCode === 'cWW' ? 1 : 0;
                 if (wcB !== wcA) return wcB - wcA;
-                return infoB.avgAlign - infoA.avgAlign;
+                return a.key.localeCompare(b.key);
             });
 
             const mainPair = sortedPairs[0];
@@ -2505,6 +2505,11 @@
                 highlightedPairKey = null;
             }
 
+            // Sort H-bonds inside each pair deterministically so bond rows never flicker
+            for (const pr of pairMap.values()) {
+                pr.bonds.sort((a, b) => formatHBondLine(a).localeCompare(formatHBondLine(b)));
+            }
+
             // Find connected components and pick the largest (tie-break by total H-bond count)
             const visited = new Set();
             let bestComp = null;
@@ -2542,10 +2547,24 @@
             if (!bestComp) return;
 
             const orientLeftToRight = (pr) => {
-                const left = pr.p1.x <= pr.p2.x ? pr.p1 : pr.p2;
-                const right = pr.p1.x <= pr.p2.x ? pr.p2 : pr.p1;
+                const dx = pr.p2.x - pr.p1.x;
+                const dy = pr.p2.y - pr.p1.y;
+                const p1First = Math.abs(dx) > 2
+                    ? dx > 0
+                    : (Math.abs(dy) > 2 ? pr.p1.y <= pr.p2.y : pr.p1.id < pr.p2.id);
+                const left = p1First ? pr.p1 : pr.p2;
+                const right = p1First ? pr.p2 : pr.p1;
                 return classifyPairGeometry(left, right, pr.bonds);
             };
+
+            // Stable pair ordering: H-bond count desc, cWW first, then deterministic piece-ID key
+            const sortPairsStable = (pairs) => [...pairs].sort((a, b) => {
+                if (b.bonds.length !== a.bonds.length) return b.bonds.length - a.bonds.length;
+                const wcA = orientLeftToRight(a).lwCode === 'cWW' ? 1 : 0;
+                const wcB = orientLeftToRight(b).lwCode === 'cWW' ? 1 : 0;
+                if (wcB !== wcA) return wcB - wcA;
+                return a.key.localeCompare(b.key);
+            });
 
             let titleHtml = '';
             let shortText = '';
@@ -2561,7 +2580,7 @@
                 cardEntries = [{ info, indexLabel: '', pairKey: bestComp.pairs[0].key, clickable: false }];
             } else if (bestComp.pieces.length === 3) {
                 titleHtml = formatTripleName(bestComp.pieces, bestComp.pairs);
-                const sortedPairs = [...bestComp.pairs].sort((a, b) => b.bonds.length - a.bonds.length);
+                const sortedPairs = sortPairsStable(bestComp.pairs);
                 cardEntries = sortedPairs.map((pr, idx) => {
                     const info = orientLeftToRight(pr);
                     return { info, indexLabel: `塩基対 ${idx + 1} (${info.p1.type}–${info.p2.type})`, pairKey: pr.key, clickable: true };
@@ -2581,7 +2600,7 @@
                 });
             } else {
                 titleHtml = `${bestComp.pieces.length}塩基複合体`;
-                const sortedPairs = [...bestComp.pairs].sort((a, b) => b.bonds.length - a.bonds.length);
+                const sortedPairs = sortPairsStable(bestComp.pairs);
                 cardEntries = sortedPairs.map((pr, idx) => {
                     const info = orientLeftToRight(pr);
                     return { info, indexLabel: `塩基対 ${idx + 1} (${info.p1.type}–${info.p2.type})`, pairKey: pr.key, clickable: true };
@@ -3640,10 +3659,11 @@
                 }
             }
 
-            // Retain a single canonical pattern for cWH and tWH A-G
+            // Retain a single canonical pattern for cWH/tWH A-G and tWW G-G
             const keepOnlyIndex = [
                 ['A-G', 'cWH', 1],
-                ['A-G', 'tWH', 0]
+                ['A-G', 'tWH', 0],
+                ['G-G', 'tWW', 0]
             ];
             for (const [pairKey, lwCode, keepIdx] of keepOnlyIndex) {
                 const list = catalog[pairKey];
