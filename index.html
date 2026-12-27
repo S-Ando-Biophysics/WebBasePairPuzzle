@@ -549,7 +549,7 @@
                     <button onclick="spawnBase('U')" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-500 text-white font-black text-xs">+U</button>
                 </div>
                 <div class="flex items-center gap-1 min-w-0 flex-1 justify-end">
-                    <select onchange="if(this.value){loadPreset(this.value); this.value='';}" class="flex-1 bg-slate-800 text-slate-200 text-[11px] rounded-lg px-1.5 py-1.5 border border-slate-700 min-w-0 max-w-[132px]">
+                    <select onchange="if(this.value){loadPreset(this.value); this.value='';}" class="flex-1 bg-slate-800 text-slate-200 text-[11px] rounded-lg px-1.5 py-1.5 border border-slate-700 min-w-0 max-w-[168px]">
                         <option value="">プリセット...</option>
                         <option value="WC_AU">Watson-Crick型 A-U</option>
                         <option value="WC_CG">Watson-Crick型 C-G</option>
@@ -566,7 +566,6 @@
                         <option value="GAGA_QUARTET">GAGAカルテット</option>
                     </select>
                     <button onclick="openDisplaySettingsModal()" class="px-1.5 sm:px-2 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 text-[10.5px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">表示設定</button>
-                    <button onclick="toggleRightSidebar()" class="px-1.5 sm:px-2 py-1.5 rounded-lg bg-cyan-950/80 text-cyan-300 border border-cyan-800 text-[10.5px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">解説</button>
                 </div>
             </div>
         </main>
