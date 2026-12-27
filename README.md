@@ -8,6 +8,6 @@ BasePairPuzzleは、水素結合を磁石の相互作用になぞらえた核酸
 - BasePairPuzzleの公式サイト：https://www.basepairpuzzle.com/
 - BasePairPuzzleの原著論文：https://doi.org/10.1021/acs.jchemed.2c00964
 
-# 現在のバージョンについて
+## 現在のバージョンについて
 
-現在は日本語表記のみのBeta版です。
+現在は日本語表記のみのBeta版（v0.0.0）です。
