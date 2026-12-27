@@ -1,5 +1,4 @@
-// Service Worker for WebBasePairPuzzle PWA offline support
-const CACHE_NAME = 'webbasepairpuzzle-v1';
+const CACHE_NAME = 'webbasepairpuzzle-v0';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +10,6 @@ const ASSETS = [
   './Icons/icon-512.png'
 ];
 
-// Pre-cache core application shell and icons on install
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE_NAME)
@@ -20,7 +18,6 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 
-// Serve cached GET responses first, falling back to network
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
@@ -29,7 +26,6 @@ self.addEventListener('fetch', e => {
   );
 });
 
-// Remove outdated caches and take control of open clients on activate
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
