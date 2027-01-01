@@ -430,15 +430,26 @@
                 padding-right: max(1rem, env(safe-area-inset-right, 0px));
             }
         }
-        /* Avoid iOS standalone PWA bottom gap caused by 100dvh + viewport-fit=cover */
+        /* Pin body to exact visible viewport bounds in iOS standalone PWA */
         @media (display-mode: standalone) {
-            html, body {
-                height: 100vh !important;
+            html {
+                height: 100% !important;
+            }
+            body {
+                position: fixed;
+                inset: 0;
+                width: 100% !important;
+                height: auto !important;
             }
         }
-        html.ios-standalone,
+        html.ios-standalone {
+            height: 100% !important;
+        }
         html.ios-standalone body {
-            height: 100vh !important;
+            position: fixed;
+            inset: 0;
+            width: 100% !important;
+            height: auto !important;
         }
     </style>
     <!-- Favicon, Progressive Web App (PWA) manifest, and iOS home-screen icons -->
