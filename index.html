@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+    <!-- Document metadata and mobile viewport configuration -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>WebBasePairPuzzle</title>
+    <!-- Tailwind CSS utility framework (loaded via CDN) and web fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
+        /* Base viewport lock: fill screen height cleanly and prevent overscroll bounce */
         html, body {
             height: 100%;
             height: 100dvh;
             overscroll-behavior: none;
         }
+        /* Global typography, dark default background, and disabled text selection */
         body {
             font-family: 'Inter', 'Noto Sans JP', sans-serif;
             user-select: none;
@@ -20,9 +24,11 @@
             background-color: #060911;
             color: #f8fafc;
         }
+        /* Monospace font helper for codes, percentages, and version numbers */
         .mono {
             font-family: 'JetBrains Mono', monospace;
         }
+        /* Custom slim scrollbars for sidebars and modals */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -37,12 +43,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(148, 163, 184, 0.75);
         }
+        /* Frosted-glass panel surface used by header, sidebars, toolbars, and modals */
         .glass-panel {
             background: rgba(9, 13, 24, 0.90);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.085);
         }
+        /* Subtle lift and press animations for base spawn buttons */
         .base-btn {
             transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -52,6 +60,7 @@
         .base-btn:active {
             transform: translateY(0px) scale(0.97);
         }
+        /* Custom track and thumb styling for piece and global rotation sliders */
         input[type="range"].angle-slider {
             -webkit-appearance: none;
             appearance: none;
@@ -85,6 +94,7 @@
             cursor: grab;
             box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
         }
+        /* Disable browser pan/zoom gestures so pointer events drive the puzzle directly */
         canvas {
             touch-action: none;
             -webkit-touch-callout: none;
@@ -166,7 +176,7 @@
             padding: 3px 6px;
             font-size: 10px;
         }
-        /* Warm Off-White Light Theme */
+        /* Warm Off-White Light Theme overrides toggled via body.theme-light */
         body.theme-light {
             background-color: #f4f0e8 !important;
             color: #1e293b !important;
@@ -336,6 +346,7 @@
             box-shadow: 0 0 6px rgba(2, 132, 199, 0.5);
         }
     </style>
+    <!-- Favicon, Progressive Web App (PWA) manifest, and iOS home-screen icons -->
     <link rel="icon" type="image/png" href="Icons/icon-120.png" />
     <link rel="manifest" href="./manifest.json" />
     <meta name="theme-color" content="#060911" />
@@ -348,7 +359,7 @@
 </head>
 <body class="w-screen h-[100dvh] flex flex-col bg-[#060911] text-slate-100 overflow-hidden">
 
-    <!-- Top Navigation / Header -->
+    <!-- Top Navigation / Header (menu button on mobile, title, and utility actions) -->
     <header class="h-11 sm:h-12 glass-panel border-b border-slate-800/90 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
             <button id="btnToggleLeftSidebar" type="button" onclick="toggleLeftSidebar()" class="md:hidden p-1.5 rounded-lg text-slate-200 bg-slate-800/80 border border-slate-700 hover:bg-slate-700 transition shrink-0" title="メニューを開く">
@@ -700,6 +711,12 @@
                     <h4 class="font-bold text-white mb-1.5">コンセプト</h4>
                     <div class="text-xs space-y-2 text-slate-300">
                         <p>BasePairPuzzleは、水素結合を磁石の相互作用になぞらえた核酸塩基の分子模型であり、塩基対形成時に分子同士が引き合ったり反発したりする様子を実際に体験することができます。このWebBasePairPuzzleは、その分子模型をオンライン上で再現したウェブサイトです。</p>
+                    </div>
+                </section>
+
+                <section>
+                    <h4 class="font-bold text-white mb-1.5">パズルの仕組み</h4>
+                    <div class="text-xs space-y-2 text-slate-300">
                         <p>パズルのパーツは、A（オレンジ色）、C（緑色）、G（水色）、U（紫色）の4種類の塩基であり、構造の骨格を形成する炭素原子は各塩基の色で、水素結合に関わる水素、窒素、酸素の各原子はそれぞれ白色、青色、赤色のボールで表されています。実物の BasePairPuzzle に埋め込まれた磁石と同じように、水素結合のドナー側（白球）と水素結合のアクセプター側（青球・赤球）が近づくと磁力で引き合ってぴったり結合し、同じ極同士が向かい合うと反発して離れます。</p>
                     </div>
                 </section>
@@ -719,10 +736,11 @@
                 <section>
                     <h4 class="font-bold text-white mb-1.5">凡例</h4>
                     <div class="text-xs text-slate-300 space-y-1.5">
-                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#ff8800;color:#0f172a;">A</span><span>アデニン (A)</span></div>
-                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#2ea836;color:#0f172a;">C</span><span>シトシン (C)</span></div>
-                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#0de4f0;color:#0f172a;">G</span><span>グアニン (G)</span></div>
-                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#943ea3;color:#ffffff;">U</span><span>ウラシル (U) ※チミン（T）もこれで代用してください</span></div>
+                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#ff8800;color:#0f172a;">A</span><span>アデニン</span></div>
+                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#2ea836;color:#0f172a;">C</span><span>シトシン</span></div>
+                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#0de4f0;color:#0f172a;">G</span><span>グアニン</span></div>
+                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md font-black text-[11px] flex items-center justify-center shrink-0" style="background-color:#943ea3;color:#ffffff;">U</span><span>ウラシル ※チミンもこれで代用してください</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-white via-slate-100 to-slate-400 border border-slate-400/60 inline-block shadow shrink-0"></span><span>水素結合に関与する水素（白球）</span></div>
                         <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-blue-300 via-blue-600 to-blue-950 inline-block shadow shrink-0"></span><span>窒素（青球）</span></div>
                         <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-200 via-red-500 to-red-950 inline-block shadow shrink-0"></span><span>酸素（赤球）</span></div>
                         <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full font-bold text-[8px] flex items-center justify-center border shrink-0" style="background-color:#ffffff;color:#e11d48;border-color:#f43f5e;">δ+</span><span>水素結合のドナー側</span></div>
@@ -735,7 +753,13 @@
                     <ul class="space-y-1 text-xs text-slate-300">
                         <li>・BasePairPuzzleの公式サイト：<a href="https://www.basepairpuzzle.com/" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline break-all">https://www.basepairpuzzle.com/</a></li>
                         <li>・BasePairPuzzleの原著論文：<a href="https://doi.org/10.1021/acs.jchemed.2c00964" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline break-all">https://doi.org/10.1021/acs.jchemed.2c00964</a></li>
+                        <li>・本ウェブサイトのGitHubリポジトリ：<a href="https://github.com/S-Ando-Biophysics/WebBasePairPuzzle" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline break-all">https://github.com/S-Ando-Biophysics/WebBasePairPuzzle</a></li>
                     </ul>
+                </section>
+
+                <section>
+                    <h4 class="font-bold text-white mb-1.5">バージョン情報</h4>
+                    <p class="text-xs text-slate-300 mono">v0.0.1</p>
                 </section>
             </div>
             <div class="px-5 py-3 border-t border-slate-800 bg-slate-900/60 flex justify-end">
@@ -893,12 +917,14 @@
             }
         };
 
+        // Localized Japanese labels for the three Leontis-Westhof interacting edges
         const EDGE_FULL_NAMES = {
             W: 'Watson-Crick面',
             H: 'Hoogsteen面',
             S: 'Sugar面'
         };
 
+        // Canonical display and sorting order for all 18 Leontis-Westhof base-pair families
         const LW_FAMILY_ORDER = [
             'cWW', 'tWW',
             'cWH', 'tWH', 'cHW', 'tHW',
@@ -908,8 +934,10 @@
             'cSS', 'tSS'
         ];
 
+        // Conversion factor from degrees to radians
         const DEG = Math.PI / 180;
 
+        /** Returns a point offset from (x, y) by `dist` pixels at angle `deg`. */
         function polarOffset(x, y, dist, deg) {
             return {
                 x: x + Math.cos(deg * DEG) * dist,
@@ -917,6 +945,7 @@
             };
         }
 
+        /** Rotates point (x, y) around the origin by `deg` degrees and adds an optional translation. */
         function rotatePoint(x, y, deg, shiftX = 0, shiftY = 0) {
             const c = Math.cos(deg * DEG);
             const s = Math.sin(deg * DEG);
@@ -926,6 +955,7 @@
             };
         }
 
+        /** Returns a unit direction vector pointing at angle `deg` degrees. */
         function unitVec(deg) {
             return { dx: Math.cos(deg * DEG), dy: Math.sin(deg * DEG) };
         }
@@ -1494,14 +1524,18 @@
             return templates;
         }
 
+        // Precomputed immutable geometry templates for A, G, C, and U
         const BASE_TEMPLATES = buildBaseTemplates();
 
         /**************************************************************************
          * 2. APPLICATION STATE, CAMERA & AUDIO FEEDBACK
+         * Stores live pieces, interaction flags, camera transform, UI toggles,
+         * BasePairDataBase selector state, and Web Audio sound synthesizers.
          **************************************************************************/
         const canvas = document.getElementById('simCanvas');
         let ctx = canvas.getContext('2d');
 
+        // Live workspace entities and current interaction state
         let pieces = [];
         let activeHBonds = [];
         let activeRepulsions = [];
@@ -1549,12 +1583,14 @@
         let audioCtx = null;
         let clickNoiseBuffer = null;
 
+        /** Returns (and lazily initializes/resumes) the shared Web Audio context. */
         function getAudioContext() {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === 'suspended') audioCtx.resume();
             return audioCtx;
         }
 
+        /** Builds and caches a short tapering white-noise buffer for impact clicks. */
         function getClickNoiseBuffer(ctx) {
             if (clickNoiseBuffer) return clickNoiseBuffer;
             const length = Math.max(1, Math.floor(ctx.sampleRate * 0.04));
@@ -1663,6 +1699,7 @@
             } catch (e) {}
         }
 
+        /** Converts canvas pixel coordinates (sx, sy) into world-space coordinates. */
         function screenToWorld(sx, sy) {
             return {
                 x: (sx - canvas.width / 2) / cam.zoom + cam.x,
@@ -1670,6 +1707,7 @@
             };
         }
 
+        /** Updates the percentage zoom indicator button in the bottom toolbar. */
         function updateZoomLabel() {
             document.getElementById('zoomLabel').textContent = `${Math.round(cam.zoom * 100)}%`;
         }
@@ -1680,6 +1718,7 @@
          **************************************************************************/
         let nextPieceId = 1;
 
+        /** Represents one movable, rotatable, flippable RNA nucleobase on the canvas. */
         class BasePiece {
             constructor(type, x, y, angleDeg = 0, flipped = false) {
                 this.id = nextPieceId++;
@@ -1696,6 +1735,7 @@
                 this.radius = this.template.hitRadius;
             }
 
+            /** Transforms a local template point (lx, ly) into world coordinates (handles flip & rotation). */
             toWorld(lx, ly) {
                 const fx = this.flipped ? -lx : lx;
                 const fy = ly;
@@ -1707,6 +1747,7 @@
                 };
             }
 
+            /** Rotates (and flips if needed) a local direction vector (dx, dy) into world space. */
             dirToWorld(dx, dy) {
                 const fx = this.flipped ? -dx : dx;
                 const fy = dy;
@@ -1718,6 +1759,7 @@
                 };
             }
 
+            /** Returns all H-bond ports on this piece transformed into world coordinates. */
             getWorldPorts() {
                 return this.template.ports.map(p => {
                     const pos = this.toWorld(p.x, p.y);
@@ -1749,6 +1791,7 @@
                 });
             }
 
+            /** Looks up a single H-bond port by ID and returns its world position and direction. */
             getPortWorldById(id) {
                 const p = this.template.ports.find(pt => pt.id === id);
                 if (!p) return null;
@@ -1758,6 +1801,7 @@
                 return { ...pos, vx: vpos.x, vy: vpos.y, ...dir, id: p.id, role: p.role, edge: p.edge, label: p.label };
             }
 
+            /** Returns catalog collision circles transformed into world space. */
             getWorldColliders() {
                 return this.template.colliders.map(c => {
                     const w = this.toWorld(c.x, c.y);
@@ -1765,6 +1809,7 @@
                 });
             }
 
+            /** Returns visual-hull collision circles used for live flush-contact physics. */
             getWorldVisualColliders() {
                 const src = this.template.visualColliders || this.template.colliders;
                 return src.map(c => {
@@ -1773,6 +1818,7 @@
                 });
             }
 
+            /** Returns the world position of the outer rotation handle above this piece. */
             getHandlePos() {
                 const dist = this.radius + 26;
                 return {
@@ -1782,12 +1828,15 @@
             }
         }
 
+        /** Returns true while the user is actively dragging, rotating, or sliding this piece. */
         function isPieceHeld(p) {
             return draggingPiece === p || rotatingPiece === p || (isSlidingAngle && selectedPiece === p);
         }
 
         /**************************************************************************
          * 4. COLLISION ENGINE & 2D MAGNETIC H-BOND PHYSICS
+         * Prevents overlap between nucleobases and simulates magnet-like H-bond
+         * attraction (opposite poles) and electrostatic repulsion (same poles).
          **************************************************************************/
         const HBOND_IDEAL_GAP       = 16.0;  // Target surface gap for catalog generation
         const HBOND_ATTR_RANGE      = 72.0;  // Max attraction distance between ports
@@ -2162,6 +2211,7 @@
             }
         }
 
+        /** Advances one physics frame on the live workspace and refreshes the pair analyzer. */
         function stepPhysics() {
             const physicsActive = enablePhysics && !isRightClickDragging;
             stepGroupForces(pieces, physicsActive, true);
@@ -2175,7 +2225,10 @@
 
         /**************************************************************************
          * 5. LEONTIS-WESTHOF GEOMETRIC CLASSIFIER & LIVE ANALYZER
+         * Groups active H-bonds into base pairs/triples/quartets, classifies
+         * each pair using Leontis-Westhof notation, and updates the right sidebar.
          **************************************************************************/
+        /** Returns the most frequently used edge ('W', 'H', or 'S') across a pair's bonds. */
         function getDominantEdge(edges) {
             const counts = { W: 0, H: 0, S: 0 };
             for (const e of edges) {
@@ -2186,6 +2239,7 @@
             return 'S';
         }
 
+        /** Maps a cis/trans orientation and edge pair to its Leontis-Westhof geometric symbol. */
         function getLwSymbol(orientChar, edge1, edge2) {
             const filled = { W: '●', H: '■', S: '▲' };
             const hollow = { W: '○', H: '□', S: '△' };
@@ -2194,6 +2248,7 @@
             return `${map[edge1]}―${map[edge2]}`;
         }
 
+        // English edge names displayed in formal pair titles and detail cards
         const EDGE_ENG_NAMES = { W: 'Watson-Crick', H: 'Hoogsteen', S: 'Sugar' };
 
         /**
@@ -2265,11 +2320,13 @@
             };
         }
 
+        /** Formats a classified pair's formal title HTML (orientation, edges, and base letters). */
         function formatPairFormalHtml(info) {
             const orientWord = info.isCis ? 'cis' : 'trans';
             return `<span class="whitespace-nowrap">${orientWord} ${EDGE_ENG_NAMES[info.e1]}/${EDGE_ENG_NAMES[info.e2]}型</span> <span class="whitespace-nowrap">${info.p1.type}-${info.p2.type}塩基対</span>`;
         }
 
+        /** Formats a compact shorthand label such as `cWW A-U`. */
         function formatPairShortName(info) {
             return `${info.lwCode} ${info.p1.type}-${info.p2.type}`;
         }
@@ -2411,12 +2468,14 @@
             return `${rotateSeq(bestStart)}カルテット`;
         }
 
+        /** Toggles visual highlighting on the canvas for a clicked pair card in the sidebar. */
         function toggleHighlightPair(pairKey) {
             highlightedPairKey = (highlightedPairKey === pairKey) ? null : pairKey;
             lastDetectorRenderSig = '';
             updateBasePairDetector();
         }
 
+        /** Builds the HTML markup for one base-pair analysis card in the right sidebar. */
         function renderPairDetailCard(info, options = {}) {
             const { indexLabel = '', pairKey = '', clickable = false, isHighlighted = false } = options;
             const t1 = info.p1.template;
@@ -2484,6 +2543,7 @@
             `;
         }
 
+        /** Formats a single donor-to-acceptor H-bond line (e.g. `G(N1-H) ⋯ C(N3)`). */
         function formatHBondLine(b) {
             const pA = b.pA, pB = b.pB;
             const dIsA = b.mA.role === 'D';
@@ -2742,6 +2802,7 @@
         const LIGHT_DIR_X = 0.28;
         const LIGHT_DIR_Y = -0.36;
 
+        /** Rotates the global directional light vector into a piece's local (possibly flipped) coordinates. */
         function getLocalLight(piece) {
             const cosA = Math.cos(-piece.angle);
             const sinA = Math.sin(-piece.angle);
@@ -2778,6 +2839,7 @@
             return grad;
         }
 
+        /** Fills a precomputed mitered stick polygon with a 3D cylindrical gradient. */
         function fillMiterPolygon(poly, mx, my, ux, uy, radius, pal, lx, ly) {
             ctx.beginPath();
             ctx.moveTo(poly[0].x, poly[0].y);
@@ -2809,6 +2871,7 @@
             ctx.fill();
         }
 
+        /** Draws a soft radial shadow halo beneath an atom sphere where it meets sticks. */
         function drawAmbientOcclusion(x, y, radius) {
             const ao = ctx.createRadialGradient(x, y, radius * 0.62, x, y, radius * 1.16);
             ao.addColorStop(0.0, 'rgba(0, 0, 0, 0.32)');
@@ -2839,6 +2902,7 @@
             ctx.fill();
         }
 
+        /** Renders the soft tabletop drop shadow for a nucleobase in local coordinates. */
         function drawDropShadowLocal(tpl, renderScale = 1, isLightBg = false) {
             ctx.save();
             ctx.shadowColor = isLightBg ? 'rgba(15, 23, 42, 0.24)' : 'rgba(0, 0, 0, 0.78)';
@@ -3169,6 +3233,7 @@
             ctx.restore();
         }
 
+        /** Draws the subtle dotted background grid covering the visible camera viewport. */
         function drawBackgroundGrid(w = canvas.width, h = canvas.height, isLightBg = false) {
             const spacing = 34;
             const left = cam.x - (w / 2) / cam.zoom;
@@ -3315,13 +3380,17 @@
             }
         }
 
+        /** Renders the interactive main canvas at screen resolution using the active theme. */
         function drawWorkspace() {
             drawWorkspaceScene(ctx, canvas.width, canvas.height, 1, themeMode, true);
         }
 
         /**************************************************************************
          * 7. DETERMINISTIC PRESET & BASEPAIRDATABASE SOLVER
+         * Computes clash-free 2D coordinates for all BasePairDataBase pairs and
+         * built-in base pair, triple, and quartet presets.
          **************************************************************************/
+        /** Aligns piece pB so its port pair (idB1, idB2) faces pA's (idA1, idA2) at `gap` distance. */
         function alignPieceBToPieceA(pA, idA1, idA2, pB, idB1, idB2, gap = HBOND_IDEAL_GAP) {
             const a1 = pA.getPortWorldById(idA1);
             const a2 = pA.getPortWorldById(idA2);
@@ -3354,6 +3423,7 @@
             pB.y = (midAy + dirY * gap) - midBy;
         }
 
+        /** Aligns piece pB to form a single head-on H-bond between pA(idA) and pB(idB). */
         function alignSingleBond(pA, idA, pB, idB, gap = HBOND_IDEAL_GAP) {
             const a = pA.getPortWorldById(idA);
             pB.angle = 0;
@@ -3883,8 +3953,10 @@
             return catalog;
         }
 
+        // Precomputed BasePairDataBase lookup table keyed by "Base1-Base2"
         const BASE_PAIR_CATALOG = buildBasePairCatalog();
 
+        /** Translates all live workspace pieces so their centroid sits at the origin (0, 0). */
         function centerPiecesAroundOrigin() {
             if (pieces.length === 0) return;
             let cx = 0, cy = 0;
@@ -3894,6 +3966,7 @@
             pieces.forEach(p => { p.x -= cx; p.y -= cy; });
         }
 
+        /** Rigidly rotates a group of pieces around pivot (cx, cy) by `deltaRad` radians. */
         function rotatePieceGroupAround(group, cx, cy, deltaRad) {
             if (!group || group.length === 0 || Math.abs(deltaRad) < 1e-6) return;
             const cos = Math.cos(deltaRad);
@@ -3907,6 +3980,7 @@
             }
         }
 
+        /** Mirrors a group of pieces horizontally across their average X coordinate. */
         function mirrorPieceGroupHorizontally(group) {
             if (!group || group.length === 0) return;
             let cx = 0;
@@ -3920,6 +3994,7 @@
             }
         }
 
+        /** Returns the average outward unit direction vector of the given edge ('W', 'H', or 'S'). */
         function getPieceEdgeDirWorld(piece, edge) {
             const ports = piece.getWorldPorts().filter(pt => pt.edge === edge);
             if (ports.length > 0) {
@@ -3994,6 +4069,7 @@
             rotatePieceGroupAround(group, cx, cy, bestDelta);
         }
 
+        /** Translates a specific group of pieces so its centroid sits at the origin (0, 0). */
         function centerGroupAroundOrigin(group) {
             if (!group || group.length === 0) return;
             let cx = 0, cy = 0;
@@ -4003,6 +4079,7 @@
             group.forEach(p => { p.x -= cx; p.y -= cy; });
         }
 
+        /** Clears the BasePairDataBase selector buttons and disables orientation/edge controls. */
         function clearDbSelectorSelection() {
             dbSelectedBase1 = null;
             dbSelectedBase2 = null;
@@ -4046,6 +4123,7 @@
             replaceWithPieceGroup(group);
         }
 
+        /** Applies color styling to the Base 1 or Base 2 selector button group for the active theme. */
         function styleDbBaseButtons(groupId, activeCode) {
             const container = document.getElementById(groupId);
             if (!container) return;
@@ -4071,6 +4149,7 @@
             });
         }
 
+        /** Highlights the active pattern button when an edge pair has multiple geometric isomers. */
         function styleDbPatternButtons() {
             const group = document.getElementById('dbPatternGroup');
             if (!group) return;
@@ -4187,6 +4266,7 @@
             }
         }
 
+        /** Selects Base 1 or Base 2 in the BasePairDataBase builder and loads the matching pair. */
         function selectDbBase(slot, code) {
             if (slot === 1) dbSelectedBase1 = code;
             else dbSelectedBase2 = code;
@@ -4194,18 +4274,21 @@
             refreshDbSelector(true);
         }
 
+        /** Selects cis ('c') or trans ('t') orientation in the BasePairDataBase builder. */
         function selectDbOrient(orient) {
             dbSelectedOrient = orient;
             dbSelectedPatternIdx = 0;
             refreshDbSelector(true);
         }
 
+        /** Selects a Leontis-Westhof edge pair (e.g. 'WW', 'WH') in the BasePairDataBase builder. */
         function selectDbEdge(edge) {
             dbSelectedEdge = edge;
             dbSelectedPatternIdx = 0;
             refreshDbSelector(true);
         }
 
+        /** Selects a specific isomer pattern index when multiple geometries match the current filter. */
         function selectDbPattern(idx) {
             if (idx < 0 || idx >= dbCurrentMatchedPatterns.length) return;
             dbSelectedPatternIdx = idx;
@@ -4392,6 +4475,7 @@
         /**************************************************************************
          * 8. USER INTERACTION (DRAG, ROTATE, SLIDER, PAN, ZOOM, TOUCH, KEYBOARD)
          **************************************************************************/
+        /** Returns pointer coordinates relative to the canvas element's top-left corner. */
         function getPointerScreen(e) {
             const rect = canvas.getBoundingClientRect();
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -4399,6 +4483,7 @@
             return { x: clientX - rect.left, y: clientY - rect.top };
         }
 
+        /** Wraps any angle in degrees into the signed interval [-180, 180]. */
         function normalizeSignedDeg(deg) {
             let d = ((deg + 180) % 360 + 360) % 360 - 180;
             if (d === -180 && deg > 0) d = 180;
@@ -4468,6 +4553,7 @@
             resolveCollisions(6, LIVE_COLLISION_MARGIN);
         });
 
+        /** Syncs the global rotation slider with `globalRotationDeg` when the user is not dragging it. */
         function syncGlobalAngleSlider() {
             const slider = document.getElementById('globalAngleSlider');
             const deg = Math.round(normalizeSignedDeg(globalRotationDeg));
@@ -4630,6 +4716,7 @@
             }
         });
 
+        /** Clears active drag, rotate, pan, and pinch states when pointers release or lose focus. */
         function resetPointerInteractions(e) {
             if (e && e.pointerType === 'touch') {
                 activeTouchPointers.delete(e.pointerId);
@@ -4715,7 +4802,8 @@
             }
         });
 
-        // Piece & View actions
+        // Piece & workspace manipulation actions (spawn, transform, delete, separate)
+        /** Spawns a new base of the given type ('A', 'C', 'G', 'U') at the nearest open spot near view center. */
         function spawnBase(type) {
             if (window.innerWidth < 768 && leftPanelOpen) toggleLeftSidebar(false);
             const piece = new BasePiece(type, cam.x, cam.y, 0, false);
@@ -4728,6 +4816,7 @@
             updateSelectedToolbar();
         }
 
+        /** Rotates the selected piece by `deg` degrees and resolves any resulting overlaps. */
         function rotateSelected(deg) {
             if (!selectedPiece) return;
             selectedPiece.angle += deg * DEG;
@@ -4735,6 +4824,7 @@
             syncAngleSlider();
         }
 
+        /** Mirrors the selected piece horizontally and resolves any resulting overlaps. */
         function flipSelected() {
             if (!selectedPiece) return;
             selectedPiece.flipped = !selectedPiece.flipped;
@@ -4742,6 +4832,7 @@
             updateSelectedToolbar();
         }
 
+        /** Removes the currently selected piece from the workspace. */
         function deleteSelected() {
             if (!selectedPiece) return;
             pieces = pieces.filter(p => p !== selectedPiece);
@@ -4749,6 +4840,7 @@
             updateSelectedToolbar();
         }
 
+        /** Removes all pieces and resets selection, analysis state, and BasePairDataBase filters. */
         function clearWorkspace() {
             pieces = [];
             selectedPiece = null;
@@ -4762,6 +4854,7 @@
             updateSelectedToolbar();
         }
 
+        /** Pushes all pieces radially outward from their centroid to give extra working space. */
         function separatePieces() {
             if (pieces.length < 2) return;
             let cx = 0, cy = 0;
@@ -4832,6 +4925,7 @@
         let exportBgUserTouched = false;
         let exportDpi = 300;
 
+        /** Computes a safe canvas scale factor for the requested DPI (capped at 10,000px per side). */
         function computeExportScale(dpi) {
             const maxDim = Math.max(1, canvas.width, canvas.height);
             const rawScale = dpi / 96;
@@ -4839,6 +4933,7 @@
             return Math.max(1, Math.min(rawScale, maxAllowedScale));
         }
 
+        /** Updates active button highlights in the PNG export modal for background and DPI options. */
         function updateExportModalUI() {
             const bgBtns = [
                 { id: 'btnExportBgDark', mode: 'dark' },
@@ -4867,6 +4962,7 @@
             }
         }
 
+        /** Opens the PNG export modal, defaulting its background color to the current theme. */
         function openExportModal() {
             const modal = document.getElementById('exportModal');
             if (!modal) return;
@@ -4875,22 +4971,26 @@
             modal.classList.remove('hidden');
         }
 
+        /** Closes the PNG export modal. */
         function closeExportModal() {
             const modal = document.getElementById('exportModal');
             if (modal) modal.classList.add('hidden');
         }
 
+        /** Sets the PNG export background mode ('dark', 'light', or 'white'). */
         function setExportBg(mode) {
             exportBgMode = (mode === 'white' || mode === 'light') ? mode : 'dark';
             exportBgUserTouched = true;
             updateExportModalUI();
         }
 
+        /** Sets the target output DPI (150, 300, or 600) for PNG export. */
         function setExportDpi(dpi) {
             exportDpi = (dpi === 150 || dpi === 600) ? dpi : 300;
             updateExportModalUI();
         }
 
+        /** Computes the standard IEEE 802.3 CRC-32 checksum required for PNG chunk headers. */
         function crc32(bytes) {
             let crc = 0xffffffff;
             for (let i = 0; i < bytes.length; i++) {
@@ -4929,6 +5029,7 @@
             return out;
         }
 
+        /** Renders an off-screen high-resolution PNG with embedded DPI metadata and downloads it. */
         function executePngExport() {
             const w = Math.max(1, canvas.width);
             const h = Math.max(1, canvas.height);
@@ -4972,6 +5073,7 @@
         let rotateAllHoldInterval = null;
 
         // Continuous rotate-all button hold and camera zoom/fit helpers
+        /** Steps global rotation once immediately, then rotates continuously while the button is held. */
         function startRotateAllHold(dir) {
             stopRotateAllHold();
             rotateAllPieces(dir * 15);
@@ -4982,6 +5084,7 @@
             }, 280);
         }
 
+        /** Cancels any pending delay timer or repeating interval for hold-to-rotate. */
         function stopRotateAllHold() {
             if (rotateAllHoldTimer) {
                 clearTimeout(rotateAllHoldTimer);
@@ -4993,11 +5096,13 @@
             }
         }
 
+        /** Multiplies camera zoom by `factor`, clamped between 25% and 260%. */
         function zoomBy(factor) {
             cam.zoom = Math.max(0.25, Math.min(2.6, cam.zoom * factor));
             updateZoomLabel();
         }
 
+        /** Resets the camera zoom to 100% and centers the view on the world origin. */
         function resetZoom() {
             cam.zoom = 1.0;
             cam.x = 0;
@@ -5005,6 +5110,7 @@
             updateZoomLabel();
         }
 
+        /** Pans and zooms the camera so every piece fits cleanly inside the unobstructed canvas area. */
         function fitView() {
             if (pieces.length === 0) {
                 resetZoom();
@@ -5038,7 +5144,10 @@
 
         /**************************************************************************
          * 9. SIDEBAR TOGGLES, RESIZE OBSERVER & INITIALIZATION
+         * Handles responsive sidebars/toolbars, display & theme toggles, main
+         * animation loop, footer copyright year, and PWA Service Worker setup.
          **************************************************************************/
+        /** Applies on/off button and status-dot styling to a display setting toggle control. */
         function styleToggleBtn(btn, dot, isOn, activeClasses) {
             if (isOn) {
                 btn.className = `px-2 py-2 rounded-lg border transition flex items-center justify-center gap-1.5 text-[11px] font-semibold leading-tight ${activeClasses.btn}`;
@@ -5092,6 +5201,7 @@
             }
         }
 
+        /** Toggles the right analysis sidebar open/closed and refits the canvas view. */
         function toggleRightSidebar(forceState) {
             rightPanelOpen = typeof forceState === 'boolean' ? forceState : !rightPanelOpen;
             applyRightSidebarUI();
@@ -5099,6 +5209,7 @@
             if (pieces.length > 0) fitView();
         }
 
+        /** Syncs all desktop and mobile display-setting toggle buttons with their current flags. */
         function syncDisplaySettingButtons() {
             const configs = [
                 {
@@ -5133,32 +5244,38 @@
             }
         }
 
+        /** Toggles magnetic H-bond attraction and repulsion physics on or off. */
         function togglePhysics() {
             enablePhysics = !enablePhysics;
             syncDisplaySettingButtons();
         }
 
+        /** Toggles δ+ / δ- polarity badge labels on H-bond donor and acceptor atoms. */
         function toggleMagnetLabels() {
             showMagnetLabels = !showMagnetLabels;
             syncDisplaySettingButtons();
         }
 
+        /** Toggles single-letter base name badges (A, C, G, U) over ring centers. */
         function toggleBaseLabel() {
             showBaseLabels = !showBaseLabels;
             syncDisplaySettingButtons();
         }
 
+        /** Toggles dashed hydrogen-bond and repulsion indicator lines between atoms. */
         function toggleHBondLines() {
             showHBondLines = !showHBondLines;
             syncDisplaySettingButtons();
         }
 
+        /** Opens the mobile display settings modal after syncing button states. */
         function openDisplaySettingsModal() {
             syncDisplaySettingButtons();
             const modal = document.getElementById('displaySettingsModal');
             if (modal) modal.classList.remove('hidden');
         }
 
+        /** Closes the mobile display settings modal. */
         function closeDisplaySettingsModal() {
             const modal = document.getElementById('displaySettingsModal');
             if (modal) modal.classList.add('hidden');
@@ -5191,6 +5308,7 @@
             document.getElementById('iconSoundOff').classList.toggle('hidden', enableSound);
         });
 
+        /** Shows or hides the help & controls modal dialog. */
         function toggleHelpModal(show) {
             document.getElementById('helpModal').classList.toggle('hidden', !show);
         }
@@ -5245,6 +5363,7 @@
             }
         }
 
+        /** Updates canvas pixel dimensions and reacts when crossing the 768px layout breakpoint. */
         function resizeCanvas() {
             const isWideLayout = window.innerWidth >= 768;
             if (isWideLayout !== lastWideLayout) {
@@ -5264,6 +5383,7 @@
             new ResizeObserver(() => resizeCanvas()).observe(document.getElementById('canvasContainer'));
         }
 
+        /** Main requestAnimationFrame loop: steps physics simulation and redraws the canvas. */
         function animateLoop() {
             stepPhysics();
             drawWorkspace();
