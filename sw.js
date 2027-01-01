@@ -1,4 +1,4 @@
-const CACHE_NAME = 'webbasepairpuzzle-v.0.0.0';
+const CACHE_NAME = 'webbasepairpuzzle-v0.0.1';
 const ASSETS = [
   './',
   './index.html',
