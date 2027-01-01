@@ -4,7 +4,7 @@
 
 // Versioned cache identifier; bump this string when releasing updated files
 // so returning browsers replace old cached copies with fresh ones.
-const CACHE_NAME = 'webbasepairpuzzle-v.0.0.2';
+const CACHE_NAME = 'webbasepairpuzzle-v0.0.2';
 
 // Relative URLs of local files to pre-cache during installation.
 const ASSETS = [
